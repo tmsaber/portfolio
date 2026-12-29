@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.git
+.agents
+node_modules
+tests
+design-system
+server.js
+cv/generate_cvs.py
+cv/README.md
+cv/requirements.txt
+*.md

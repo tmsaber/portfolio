@@ -137,11 +137,14 @@ export function getContextSuggestions(lang, currentSlug) {
 }
 
 export async function askAssistant(message, history, lang, currentSlug) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 28000);
   let response;
   try {
     response = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
       body: JSON.stringify({
         message,
         history,
@@ -149,8 +152,13 @@ export async function askAssistant(message, history, lang, currentSlug) {
         currentSlug
       })
     });
-  } catch {
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      throw new Error('Request timed out. Please try again.');
+    }
     throw new Error('Unable to reach the Saber AI backend server.');
+  } finally {
+    clearTimeout(timeoutId);
   }
 
   let data = null;

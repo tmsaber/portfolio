@@ -8,7 +8,7 @@
   position: fixed;
   inset-block-end: 1.15rem;
   inset-inline-end: 1.15rem;
-  z-index: 60;
+  z-index: 45;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -567,6 +567,11 @@ html.light .ai-pose-btn {
   background-color: var(--surface-inset);
   color: var(--text);
   font-size: 0.85rem;
+  line-height: 1.4;
+  resize: none;
+  overflow-y: hidden;
+  min-height: 40px;
+  max-height: 92px;
   transition: border-color 150ms ease;
 }
 
@@ -631,5 +636,21 @@ html.light .ai-pose-btn {
 
   .ai-stage-box {
     height: 184px;
+  }
+}
+
+@media (max-width: 440px) {
+  .ai-panel-title {
+    font-size: 0.8rem;
+  }
+
+  .ai-pose-bar {
+    gap: 0.22rem;
+    inset-inline: 0.35rem;
+  }
+
+  .ai-pose-btn {
+    padding: 0.2rem 0.42rem;
+    font-size: 0.62rem;
   }
 }

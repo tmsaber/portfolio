@@ -4,8 +4,15 @@
  * grounded trilingual RAG/action brain, Web Speech API (optional voice/mic), and portfolio navigation.
  */
 
-import { RobotStage } from './robot-3d.js';
 import { askAssistant, getContextSuggestions, getUiText } from './assistant-brain.js';
+
+let robotModulePromise = null;
+function loadRobotModule() {
+  if (!robotModulePromise) {
+    robotModulePromise = import('./robot-3d.js');
+  }
+  return robotModulePromise;
+}
 
 if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
   import('https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js').catch(() => {});
@@ -99,6 +106,7 @@ function bootAssistant() {
   let isBusy = false;
   let hasGreeted = false;
   let conversationHistory = [];
+  let lastOpener = null;
 
   const getLang = () => {
     const l = document.documentElement.lang;
@@ -113,6 +121,7 @@ function bootAssistant() {
   const dock = document.createElement('aside');
   dock.id = 'ai-companion-dock';
   dock.className = 'ai-dock';
+  dock.setAttribute('aria-label', 'AI Assistant Companion');
   dock.setAttribute('data-panel-open', 'false');
   dock.innerHTML = `
     <div class="ai-dock-stage" id="ai-dock-stage">
@@ -177,7 +186,7 @@ function bootAssistant() {
     <div class="ai-suggestions" id="ai-suggestions"></div>
 
     <form class="ai-input-form" id="ai-input-form">
-      <input class="ai-input" id="ai-input" type="text" autocomplete="off" />
+      <textarea class="ai-input" id="ai-input" rows="1" autocomplete="off"></textarea>
       <button type="button" class="ai-icon-btn ai-mic-btn" id="ai-mic-btn" hidden aria-label="Speak your question">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
       </button>
@@ -208,43 +217,107 @@ function bootAssistant() {
   const micBtn = document.getElementById('ai-mic-btn');
   const statusText = document.getElementById('ai-panel-status-text');
 
-  // Initialize 3D Stages
-  const dockStage = new RobotStage(dockCanvas, {
-    compact: true,
-    reducedMotion: motionQuery.matches,
-    onInteract: () => openPanel()
-  });
-  const panelStage = new RobotStage(stageCanvas, {
-    compact: false,
-    reducedMotion: motionQuery.matches,
-    onInteract: () => panelStage.setState('happy', 1400)
-  });
-  panelStage.setVisible(false);
+  let dockStage = null;
+  let panelStage = null;
+  let dockBootStarted = false;
+  let panelBootStarted = false;
 
-  if (!dockStage.webglReady) {
-    document.getElementById('ai-dock-stage').innerHTML = buildFallbackSvg();
-    document.getElementById('ai-dock-stage').addEventListener('click', () => openPanel());
-  }
-  if (!panelStage.webglReady) {
-    stageCanvas.replaceWith((() => {
-      const wrap = document.createElement('div');
-      wrap.style.cssText = 'height:100%;display:grid;place-items:center;';
-      wrap.innerHTML = buildFallbackSvg();
-      return wrap;
-    })());
-  }
+  const showDockFallback = () => {
+    const host = document.getElementById('ai-dock-stage');
+    if (!host || host.querySelector('.ai-robot-fallback')) return;
+    host.innerHTML = buildFallbackSvg();
+    host.addEventListener('click', () => openPanel(dockOpenBtn));
+  };
 
-  // Initial playful wave shortly after landing
-  setTimeout(() => {
-    if (!motionQuery.matches && !userPaused) {
-      dockStage.setState('wave', 2200);
+  const showPanelFallback = () => {
+    const c = document.getElementById('ai-stage-canvas');
+    if (!c) return;
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'height:100%;display:grid;place-items:center;';
+    wrap.innerHTML = buildFallbackSvg();
+    c.replaceWith(wrap);
+  };
+
+  async function ensureDockStage() {
+    if (dockBootStarted) return dockStage;
+    dockBootStarted = true;
+    try {
+      const { RobotStage } = await loadRobotModule();
+      dockStage = new RobotStage(dockCanvas, {
+        compact: true,
+        reducedMotion: motionQuery.matches,
+        onInteract: () => openPanel(dockOpenBtn),
+        onLoadError: showDockFallback
+      });
+      if (!dockStage.webglReady) {
+        showDockFallback();
+      } else {
+        dockStage.setTheme(isLightTheme());
+        dockStage.setPaused(userPaused);
+        dockStage.setVisible(!isOpen);
+        setTimeout(() => {
+          if (!motionQuery.matches && !userPaused && !isOpen) {
+            dockStage?.setState('wave', 2200);
+          }
+        }, 650);
+      }
+    } catch {
+      showDockFallback();
     }
-  }, 900);
+    return dockStage;
+  }
+
+  async function ensurePanelStage() {
+    if (panelBootStarted) return panelStage;
+    panelBootStarted = true;
+    try {
+      const { RobotStage } = await loadRobotModule();
+      panelStage = new RobotStage(stageCanvas, {
+        compact: false,
+        reducedMotion: motionQuery.matches,
+        onInteract: () => panelStage?.setState('happy', 1400),
+        onLoadError: showPanelFallback
+      });
+      if (!panelStage.webglReady) {
+        showPanelFallback();
+      } else {
+        panelStage.setTheme(isLightTheme());
+        panelStage.setPaused(userPaused);
+        panelStage.setVisible(isOpen);
+      }
+    } catch {
+      showPanelFallback();
+    }
+    return panelStage;
+  }
+
+  const scheduleDockBoot = () => {
+    const start = () => {
+      if (!dockBootStarted) ensureDockStage();
+    };
+    const onFirstInteraction = () => {
+      window.removeEventListener('pointerdown', onFirstInteraction);
+      window.removeEventListener('scroll', onFirstInteraction);
+      window.removeEventListener('keydown', onFirstInteraction);
+      start();
+    };
+    window.addEventListener('pointerdown', onFirstInteraction, { passive: true, once: true });
+    window.addEventListener('scroll', onFirstInteraction, { passive: true, once: true });
+    window.addEventListener('keydown', onFirstInteraction, { passive: true, once: true });
+    setTimeout(start, 2600);
+  };
+
+  if (document.readyState === 'complete') {
+    scheduleDockBoot();
+  } else {
+    window.addEventListener('load', scheduleDockBoot, { once: true });
+  }
+  dock.addEventListener('pointerenter', () => ensureDockStage(), { once: true });
 
   function syncTheme() {
     const light = isLightTheme();
-    dockStage.setTheme(light);
-    panelStage.setTheme(light);
+    dockStage?.setTheme(light);
+    panelStage?.setTheme(light);
   }
 
   function syncStrings() {
@@ -252,6 +325,7 @@ function bootAssistant() {
     const ui = getUiText(lang);
 
     dockLabel.textContent = ui.dockBadge;
+    dock.setAttribute('aria-label', ui.dockAria);
     dockOpenBtn.setAttribute('aria-label', ui.dockAria);
     document.getElementById('ai-assistant-title').textContent = ui.title;
     if (!isBusy) statusText.textContent = ui.statusReady;
@@ -308,8 +382,8 @@ function bootAssistant() {
       utter.lang = lang === 'fr' ? 'fr-FR' : lang === 'ar' ? 'ar-DZ' : 'en-US';
       utter.rate = 1.04;
       utter.pitch = 1.12;
-      utter.onstart = () => panelStage.setState('speaking');
-      utter.onend = () => panelStage.setState('idle');
+      utter.onstart = () => panelStage?.setState('speaking');
+      utter.onend = () => panelStage?.setState('idle');
       window.speechSynthesis.speak(utter);
     } catch {}
   }
@@ -321,7 +395,7 @@ function bootAssistant() {
 
     if (type === 'open_project' || type === 'project') {
       location.hash = '#/project/' + target;
-      panelStage.setState('happy', 1400);
+      panelStage?.setState('happy', 1400);
     } else if (type === 'navigate_section' || type === 'scroll') {
       if (location.hash.startsWith('#/project/')) {
         location.hash = '#' + target;
@@ -329,7 +403,7 @@ function bootAssistant() {
         const el = document.getElementById(target);
         if (el) el.scrollIntoView({ behavior: 'smooth' });
       }
-      panelStage.setState('happy', 1200);
+      panelStage?.setState('happy', 1200);
     } else if (type === 'filter_projects' || type === 'filter') {
       if (location.hash.startsWith('#/project/')) {
         location.hash = '#projects';
@@ -340,15 +414,15 @@ function bootAssistant() {
         const projSec = document.getElementById('projects');
         if (projSec) projSec.scrollIntoView({ behavior: 'smooth' });
       }, 80);
-      panelStage.setState('happy', 1200);
+      panelStage?.setState('happy', 1200);
     } else if (type === 'copy_email' || type === 'copyEmail') {
       const copyBtn = document.querySelector('[data-copy-email]');
       if (copyBtn) copyBtn.click();
-      panelStage.setState('happy', 1200);
+      panelStage?.setState('happy', 1200);
     } else if (type === 'open_cv' || type === 'cv') {
       const cvLink = document.querySelector('[data-link="cv"]');
       if (cvLink) cvLink.click();
-      panelStage.setState('happy', 1200);
+      panelStage?.setState('happy', 1200);
     } else if (type === 'open_contact') {
       if (location.hash.startsWith('#/project/')) {
         location.hash = '#contact';
@@ -356,14 +430,14 @@ function bootAssistant() {
         const el = document.getElementById('contact');
         if (el) el.scrollIntoView({ behavior: 'smooth' });
       }
-      panelStage.setState('happy', 1200);
+      panelStage?.setState('happy', 1200);
     } else if (type === 'set_theme' || type === 'theme') {
       const isLight = document.documentElement.classList.contains('light');
       if ((target === 'light' && !isLight) || (target === 'dark' && isLight)) {
         const themeBtn = document.querySelector('[data-theme-btn]');
         if (themeBtn) themeBtn.click();
       }
-      panelStage.setState('happy', 1200);
+      panelStage?.setState('happy', 1200);
     }
   }
 
@@ -373,6 +447,7 @@ function bootAssistant() {
 
     const bubble = document.createElement('div');
     bubble.className = 'ai-bubble';
+    bubble.setAttribute('dir', 'auto');
     wrap.appendChild(bubble);
     messagesEl.appendChild(wrap);
 
@@ -407,7 +482,7 @@ function bootAssistant() {
     return new Promise((resolve) => {
       const words = text.split(' ');
       let idx = 0;
-      panelStage.setState('speaking');
+      panelStage?.setState('speaking');
       const step = () => {
         idx = Math.min(words.length, idx + 3);
         bubble.textContent = words.slice(0, idx).join(' ');
@@ -417,7 +492,7 @@ function bootAssistant() {
         } else {
           finalize();
           if (!voiceEnabled) {
-            setTimeout(() => panelStage.setState('idle'), 900);
+            setTimeout(() => panelStage?.setState('idle'), 900);
           }
           resolve();
         }
@@ -460,7 +535,10 @@ function bootAssistant() {
     if (!query || isBusy) return;
     isBusy = true;
     sendBtn.disabled = true;
-    if (!isRetry) inputEl.value = '';
+    if (!isRetry) {
+      inputEl.value = '';
+      inputEl.style.height = 'auto';
+    }
 
     const lang = getLang();
     const ui = getUiText(lang);
@@ -469,7 +547,7 @@ function bootAssistant() {
     }
 
     statusText.textContent = ui.statusThinking;
-    panelStage.setState('thinking');
+    panelStage?.setState('thinking');
 
     try {
       const result = await askAssistant(query, conversationHistory, lang, getCurrentSlug());
@@ -480,13 +558,13 @@ function bootAssistant() {
       }
 
       statusText.textContent = ui.statusSpeaking;
-      panelStage.setState(result.mood || 'speaking', result.mood === 'happy' ? 2200 : 0);
+      panelStage?.setState(result.mood || 'speaking', result.mood === 'happy' ? 2200 : 0);
       await addMessage('bot', result.text, result.actions, true);
       speakText(result.text);
 
       statusText.textContent = ui.statusReady;
     } catch (err) {
-      panelStage.setState('thinking', 1600);
+      panelStage?.setState('thinking', 1600);
       statusText.textContent = ui.statusError;
       addErrorMessage(err?.message || 'Unknown error', query);
     } finally {
@@ -495,13 +573,13 @@ function bootAssistant() {
     }
   }
 
-  function openPanel() {
+  function openPanel(opener = null) {
     if (isOpen) return;
     isOpen = true;
+    lastOpener = opener || document.activeElement;
     dock.setAttribute('data-panel-open', 'true');
     dockOpenBtn.setAttribute('aria-expanded', 'true');
-    dockStage.setVisible(false);
-    panelStage.setVisible(true);
+    dockStage?.setVisible(false);
     panel.removeAttribute('data-closing');
 
     if (typeof panel.showPopover === 'function') {
@@ -516,9 +594,16 @@ function bootAssistant() {
       addMessage('bot', ui.welcome, [], false);
     }
 
-    panelStage.setState('wave', 1700);
+    ensurePanelStage().then((stage) => {
+      if (stage && isOpen) {
+        stage.setVisible(true);
+        stage.setState('wave', 1700);
+        stage.resize();
+      }
+    });
+
     setTimeout(() => {
-      panelStage.resize();
+      panelStage?.resize();
       inputEl.focus();
     }, 60);
   }
@@ -532,18 +617,25 @@ function bootAssistant() {
     await closeTopLayerPopover(panel);
     dock.setAttribute('data-panel-open', 'false');
     dockOpenBtn.setAttribute('aria-expanded', 'false');
-    panelStage.setVisible(false);
-    dockStage.setVisible(true);
-    dockStage.resize();
+    panelStage?.setVisible(false);
+    dockStage?.setVisible(true);
+    dockStage?.resize();
+    if (lastOpener && typeof lastOpener.focus === 'function' && document.contains(lastOpener)) {
+      lastOpener.focus();
+    } else {
+      dockOpenBtn.focus();
+    }
+    lastOpener = null;
   }
 
   // Event Listeners
-  dockOpenBtn.addEventListener('click', () => openPanel());
+  dockOpenBtn.addEventListener('click', () => openPanel(dockOpenBtn));
   closeBtn.addEventListener('click', () => closePanel());
 
   document.addEventListener('click', (e) => {
-    if (e.target.closest('[data-open-ai]')) {
-      openPanel();
+    const trigger = e.target.closest('[data-open-ai]');
+    if (trigger) {
+      openPanel(trigger);
     }
   });
 
@@ -555,16 +647,16 @@ function bootAssistant() {
 
   motionBtn.addEventListener('click', () => {
     userPaused = !userPaused;
-    dockStage.setPaused(userPaused);
-    panelStage.setPaused(userPaused);
+    dockStage?.setPaused(userPaused);
+    panelStage?.setPaused(userPaused);
     pauseIcon.toggleAttribute('hidden', userPaused);
     playIcon.toggleAttribute('hidden', !userPaused);
     syncStrings();
   });
 
   motionQuery.addEventListener('change', (e) => {
-    dockStage.setReducedMotion(e.matches);
-    panelStage.setReducedMotion(e.matches);
+    dockStage?.setReducedMotion(e.matches);
+    panelStage?.setReducedMotion(e.matches);
   });
 
   voiceBtn.addEventListener('click', () => {
@@ -582,18 +674,32 @@ function bootAssistant() {
     const ui = getUiText(getLang());
     statusText.textContent = ui.statusReady;
     addMessage('bot', ui.welcome, [], false);
-    panelStage.setState('wave', 1400);
+    panelStage?.setState('wave', 1400);
   });
 
   panel.querySelectorAll('.ai-pose-btn[data-pose]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const pose = btn.dataset.pose;
       if (pose === 'reset') {
-        panelStage.resetView();
+        panelStage?.resetView();
       } else {
-        panelStage.setState(pose, 2400);
+        panelStage?.setState(pose, 2400);
       }
     });
+  });
+
+  inputEl.addEventListener('input', () => {
+    inputEl.style.height = 'auto';
+    const nextH = Math.min(92, inputEl.scrollHeight);
+    inputEl.style.height = nextH + 'px';
+    inputEl.style.overflowY = inputEl.scrollHeight > 92 ? 'auto' : 'hidden';
+  });
+
+  inputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSubmitQuery(inputEl.value);
+    }
   });
 
   inputForm.addEventListener('submit', (e) => {
@@ -617,19 +723,19 @@ function bootAssistant() {
       recognition.interimResults = false;
       recognition.maxAlternatives = 1;
       micBtn.classList.add('is-listening');
-      panelStage.setState('scan');
+      panelStage?.setState('listening');
       recognition.onresult = (ev) => {
         const transcript = ev.results?.[0]?.[0]?.transcript;
         if (transcript) handleSubmitQuery(transcript);
       };
       recognition.onend = () => {
         micBtn.classList.remove('is-listening');
-        panelStage.setState('idle');
+        panelStage?.setState('idle');
         recognition = null;
       };
       recognition.onerror = () => {
         micBtn.classList.remove('is-listening');
-        panelStage.setState('idle');
+        panelStage?.setState('idle');
         recognition = null;
       };
       recognition.start();

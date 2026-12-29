@@ -8,9 +8,20 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
 const MODEL_URL = './cyber_hoodie_robot.glb';
+const DRACO_DECODER_PATH = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/';
 let cachedGlbPromise = null;
+let sharedDracoLoader = null;
+
+function getDracoLoader() {
+  if (!sharedDracoLoader) {
+    sharedDracoLoader = new DRACOLoader();
+    sharedDracoLoader.setDecoderPath(DRACO_DECODER_PATH);
+  }
+  return sharedDracoLoader;
+}
 
 function fetchGlbArrayBuffer() {
   if (!cachedGlbPromise) {
@@ -90,6 +101,7 @@ function prepareCyberRobotRig(gltf) {
     const nextMat = mat.clone();
     if (mat.name === 'Mat_Hoodie') {
       if (mat.map && mat.map.image) {
+        createdTextures.push(mat.map);
         const compTex = compositeHoodieTexture(mat.map);
         createdTextures.push(compTex);
         nextMat.map = compTex;
@@ -269,6 +281,7 @@ export class RobotStage {
     this.canvas = canvas;
     this.compact = Boolean(options.compact);
     this.onInteract = options.onInteract || null;
+    this.onLoadError = options.onLoadError || null;
     this.reducedMotion = Boolean(options.reducedMotion);
     this.paused = false;
 
@@ -317,7 +330,7 @@ export class RobotStage {
     }
 
     this.webglReady = true;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.08;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -357,6 +370,7 @@ export class RobotStage {
       const buffer = await fetchGlbArrayBuffer();
       if (this.destroyed) return;
       const loader = new GLTFLoader();
+      loader.setDRACOLoader(getDracoLoader());
       loader.parse(
         buffer,
         '',
@@ -370,10 +384,12 @@ export class RobotStage {
         },
         (err) => {
           console.error('[Robot3D] GLB parse failed:', err);
+          if (this.onLoadError) this.onLoadError(err);
         }
       );
     } catch (err) {
       console.error('[Robot3D] Failed to load cyber_hoodie_robot.glb:', err);
+      if (this.onLoadError) this.onLoadError(err);
     }
   }
 
@@ -496,9 +512,13 @@ export class RobotStage {
   }
 
   startLoop() {
-    const tick = () => {
+    this._lastTick = 0;
+    const minInterval = this.compact ? 36 : 0; // ~28fps on compact dock, full vsync in studio panel
+    const tick = (now) => {
       this.rafId = requestAnimationFrame(tick);
-      if (!this.visible) return;
+      if (!this.visible || document.hidden) return;
+      if (minInterval && now - this._lastTick < minInterval && !this.isDragging) return;
+      this._lastTick = now;
       const dt = Math.min(this.clock.getDelta(), 0.05);
       if (!this.paused && !this.reducedMotion) {
         this.renderFrame(dt);
@@ -566,6 +586,7 @@ export class RobotStage {
     const targetHeadPitch = THREE.MathUtils.clamp(-this.smoothedPointer.y * 0.22, -0.22, 0.24);
     let headTiltZ = 0;
     if (this.state === 'thinking') headTiltZ = 0.14 + Math.sin(t * 2.4) * 0.04;
+    else if (this.state === 'listening') headTiltZ = -0.14 + Math.sin(t * 2.0) * 0.03;
     else if (this.state === 'wave') headTiltZ = -0.10;
     else if (this.state === 'speaking') headTiltZ = Math.sin(t * 3.8) * 0.045;
     else if (this.state === 'scan') headTiltZ = Math.sin(t * 1.5) * 0.08;
@@ -612,7 +633,9 @@ export class RobotStage {
     }
     if (rig.earGlowMat && 'emissiveIntensity' in rig.earGlowMat) {
       rig.earGlowMat.emissiveIntensity =
-        this.state === 'thinking' || this.state === 'scan' ? 1.8 + Math.sin(t * 8) * 0.9 : 1.5;
+        this.state === 'thinking' || this.state === 'scan' || this.state === 'listening'
+          ? 1.9 + Math.sin(t * 9) * 1.0
+          : 1.5;
     }
 
     // Mouth speaking pulse
