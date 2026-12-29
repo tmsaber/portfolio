@@ -1,0 +1,240 @@
+{
+  "en": {
+    "pdf_title": "Mohamed Saber TATA - CV",
+    "name": "Mohamed Saber TATA",
+    "headline": "Data Science Engineering Student (Final Year)",
+    "contact_line": "Annaba, Algeria  |  +213 655674992  |  tmsaber221@gmail.com",
+    "links": [
+      {
+        "prefix": "LinkedIn: ",
+        "label": "linkedin.com/in/mohamed-saber-tata-85740b398",
+        "url": "https://www.linkedin.com/in/mohamed-saber-tata-85740b398"
+      },
+      {
+        "prefix": "GitHub: ",
+        "label": "github.com/tmsaber",
+        "url": "https://github.com/tmsaber"
+      }
+    ],
+    "sections": {
+      "profile": "PROFILE",
+      "education": "EDUCATION",
+      "experience": "EXPERIENCE",
+      "hackathons": "HACKATHONS & COMPETITIONS",
+      "projects": "PROJECTS",
+      "skills": "SKILLS",
+      "languages": "LANGUAGES"
+    },
+    "profile": "Final-year (5th-year) Computer Science engineering student in Data Science at Université Badji Mokhtar-Annaba (2027). Hands-on experience in data engineering, machine learning, forecasting, NLP, computer vision, operations research (OR-Tools), and AI web apps (FastAPI, Next.js, PostgreSQL). Seeking an end-of-studies internship or entry-level role in Data Science, ML, or Data Engineering.",
+    "education": [
+      {
+        "title": "Engineering Degree in Computer Science, Data Science specialization",
+        "meta": "Université Badji Mokhtar-Annaba, Faculty of Technology  |  2022 – 2027 (5th year, expected graduation)  |  Annaba, Algeria",
+        "detail": "Advanced modules: Generative AI, Computer Vision, NLP, Reinforcement Learning, Uncertainty Management."
+      },
+      {
+        "title": "Technical Baccalaureate, Mechanical Engineering",
+        "meta": "2021 – 2022  |  Taref, Algeria",
+        "detail": ""
+      }
+    ],
+    "experience": [
+      {
+        "title": "IT and Information Systems Intern — Port d'Annaba",
+        "meta": "March – April 2026 (7 working days)  |  Annaba, Algeria",
+        "bullets": [
+          "Analyzed the port's information system and operational support across core workflows.",
+          "Mapped key business processes: vessel management, cargo/container handling, and billing.",
+          "Studied the network architecture and IT infrastructure; delivered full report and presentation."
+        ]
+      }
+    ],
+    "hackathons": [
+      {
+        "title": "GDG DevFest Algiers 2026 – SATIM Challenge",
+        "meta": "FinTech Track  |  Team Project: Transaction Forecast Platform",
+        "bullets": [
+          "Owned Data Engineering and Machine Learning, focusing on hourly payment transaction forecasting and predictive analytics."
+        ]
+      },
+      {
+        "title": "BiTHack 2.0 – PUI Hackathon (Top 3)",
+        "meta": "Achievement: Top 3  |  Team Project: Engineers Pédagogique",
+        "bullets": [
+          "Led MVP development, building the timetable management module and automatic scheduling engine using Google OR-Tools."
+        ]
+      }
+    ],
+    "projects": [
+      {
+        "title": "SATIM – Transaction Forecast",
+        "meta": "Team project (4 members), GDG DevFest Algiers 2026  |  Python, LightGBM, TreeSHAP, FastAPI, PostgreSQL",
+        "bullets": [
+          "Audited 772,826 hourly rows (772,440 deduped, 16,056h; 114 outages masked), engineered 51 horizon-safe features across 25 series, and reached 8.36% (+1h), 9.85% (+24h), and 9.91% (+168h) test WAPE with CQR bands and TreeSHAP."
+        ]
+      },
+      {
+        "title": "Engineers Pédagogique (PUI R2) — University Pedagogical Platform",
+        "meta": "Team project, BiTHack 2.0 / PUI Hackathon — Top 3  |  Python, OR-Tools (CP-SAT), FastAPI, Next.js, PostgreSQL, Prisma",
+        "bullets": [
+          "Built the OR-Tools CP-SAT conflict-free timetable solver (room types/capacities, teacher/group/cohort constraints) integrated via FastAPI into a 5-role Next.js + PostgreSQL/Prisma platform with 20s QR attendance and AI assistant."
+        ]
+      },
+      {
+        "title": "FreshClass — Fruit Quality Classification",
+        "meta": "Team project (6 members), Nov – Dec 2025  |  Python, TensorFlow/Keras, MobileNetV2, FastAPI, Next.js",
+        "bullets": [
+          "Documentation Lead & Test Evaluation (report, README, code docs, presentation, model testing) on a 12-class (~14,800-image) system reaching 96.3% test accuracy (2,218 images)."
+        ]
+      },
+      {
+        "title": "Customer Complaint Classification — Algérie Télécom",
+        "meta": "Personal project (Hackathon FORSA tic brief)  |  Python, pandas, scikit-learn",
+        "bullets": [
+          "Built an NLP classification pipeline for Algerian Darija and Arabic-French code-switched complaints across social media (~30,000 comments, 9 classes) and call-center tickets (6 classes), evaluated with Macro F1-Score."
+        ]
+      },
+      {
+        "title": "Dynamic Energy & Cloud Cost Optimizer",
+        "meta": "Personal project, in progress  |  Python, SARIMAX, pandas, boto3, Streamlit",
+        "bullets": [
+          "Developing a SARIMAX cluster compute forecasting model with exogenous Spot-price and calendar features to output a 24-hour AWS Spot vs. On-Demand provisioning plan."
+        ]
+      }
+    ],
+    "skills": [
+      {
+        "label": "Languages",
+        "items": "Python, SQL, JavaScript, Java, C, PHP, HTML/CSS"
+      },
+      {
+        "label": "Data, ML & Optimization",
+        "items": "pandas, NumPy, scikit-learn, LightGBM, XGBoost, CatBoost, Optuna, TensorFlow/Keras, PyTorch, OpenCV, TreeSHAP, OR-Tools (CP-SAT), SARIMAX, NLP, Computer Vision"
+      },
+      {
+        "label": "Backend, Web & Tools",
+        "items": "FastAPI, Next.js, React, Node.js, PostgreSQL, Prisma, Streamlit, Docker, Git/GitHub, Jupyter / Google Colab, Jira"
+      }
+    ],
+    "languages": "Arabic: native  |  French: intermediate  |  English: intermediate"
+  },
+  "fr": {
+    "pdf_title": "Mohamed Saber TATA - CV",
+    "name": "Mohamed Saber TATA",
+    "headline": "Étudiant ingénieur en science des données (dernière année)",
+    "contact_line": "Annaba, Algérie  |  +213 655674992  |  tmsaber221@gmail.com",
+    "links": [
+      {
+        "prefix": "LinkedIn : ",
+        "label": "linkedin.com/in/mohamed-saber-tata-85740b398",
+        "url": "https://www.linkedin.com/in/mohamed-saber-tata-85740b398"
+      },
+      {
+        "prefix": "GitHub : ",
+        "label": "github.com/tmsaber",
+        "url": "https://github.com/tmsaber"
+      }
+    ],
+    "sections": {
+      "profile": "PROFIL",
+      "education": "FORMATION",
+      "experience": "EXPÉRIENCE",
+      "hackathons": "HACKATHONS ET COMPÉTITIONS",
+      "projects": "PROJETS",
+      "skills": "COMPÉTENCES",
+      "languages": "LANGUES"
+    },
+    "profile": "Étudiant en dernière année (5e) ingénieur informatique, spécialité Science des données (UBMA, 2027). Expérience en data engineering, ML, prévision temporelle, NLP, vision par ordinateur, OR-Tools et apps web IA (FastAPI, Next.js, PostgreSQL). Recherche un stage PFE ou premier poste en Data Science, ML ou Data Engineering.",
+    "education": [
+      {
+        "title": "Ingénieur en informatique, spécialité Science des données",
+        "meta": "Université Badji Mokhtar-Annaba, Faculté de Technologie  |  2022 – 2027 (5e année, diplôme prévu)  |  Annaba, Algérie",
+        "detail": "Modules avancés : IA générative, vision par ordinateur, NLP, apprentissage par renforcement, gestion de l'incertitude."
+      },
+      {
+        "title": "Baccalauréat technique, série Génie mécanique",
+        "meta": "2021 – 2022  |  Taref, Algérie",
+        "detail": ""
+      }
+    ],
+    "experience": [
+      {
+        "title": "Stagiaire, informatique et systèmes d'information — Port d'Annaba",
+        "meta": "Mars – avril 2026 (7 jours ouvrables)  |  Annaba, Algérie",
+        "bullets": [
+          "Analyse du système d'information du port et de son rôle dans les opérations.",
+          "Cartographie des processus métier : navires, manutention des marchandises/conteneurs, facturation.",
+          "Étude de l'architecture réseau/IT ; rédaction du rapport de stage complet et présentation."
+        ]
+      }
+    ],
+    "hackathons": [
+      {
+        "title": "GDG DevFest Algiers 2026 – SATIM Challenge",
+        "meta": "Parcours FinTech  |  Projet d'équipe : Plateforme de prévision de transactions",
+        "bullets": [
+          "Responsable Data Engineering et ML : prévision horaire des volumes de transactions et analytique prédictive."
+        ]
+      },
+      {
+        "title": "BiTHack 2.0 – PUI Hackathon (Top 3)",
+        "meta": "Distinction : Top 3  |  Projet d'équipe : Engineers Pédagogique",
+        "bullets": [
+          "Développement du MVP, incluant le module d'emploi du temps et la planification automatique sous Google OR-Tools."
+        ]
+      }
+    ],
+    "projects": [
+      {
+        "title": "SATIM – Prévision de transactions",
+        "meta": "Projet d'équipe (4 membres), GDG DevFest Algiers 2026  |  Python, LightGBM, TreeSHAP, FastAPI, PostgreSQL",
+        "bullets": [
+          "Audit de 772 826 lignes horaires (772 440 dédupliquées, 16 056 h ; 114 pannes masquées), 51 variables sur 25 séries, et WAPE test de 8,36 % (+1 h), 9,85 % (+24 h), 9,91 % (+168 h) avec CQR et TreeSHAP."
+        ]
+      },
+      {
+        "title": "Engineers Pédagogique (PUI R2) — Plateforme pédagogique universitaire",
+        "meta": "Projet d'équipe, Hackathon BiTHack 2.0 / PUI — Top 3  |  Python, OR-Tools (CP-SAT), FastAPI, Next.js, PostgreSQL, Prisma",
+        "bullets": [
+          "Solveur OR-Tools CP-SAT sans conflits (salles, capacités, enseignants/groupes/promos) intégré via FastAPI dans une plateforme Next.js + PostgreSQL/Prisma à 5 rôles avec QR (20 s) et assistant IA."
+        ]
+      },
+      {
+        "title": "FreshClass — Classification de la qualité des fruits",
+        "meta": "Projet d'équipe (6 membres), nov. – déc. 2025  |  Python, TensorFlow/Keras, MobileNetV2, FastAPI, Next.js",
+        "bullets": [
+          "Responsable documentation et évaluation des tests (rapport, README, doc code, présentation, tests) sur un système à 12 classes (~14 800 images) : 96,3 % d'exactitude (2 218 images)."
+        ]
+      },
+      {
+        "title": "Classification de réclamations clients — Algérie Télécom",
+        "meta": "Projet personnel (cahier des charges Hackathon FORSA tic)  |  Python, pandas, scikit-learn",
+        "bullets": [
+          "Pipeline NLP classifiant des réclamations en darija algérien et arabe-français sur réseaux sociaux (~30 000 commentaires, 9 classes) et tickets d'appel (6 classes), évalué au Macro F1-Score."
+        ]
+      },
+      {
+        "title": "Dynamic Energy & Cloud Cost Optimizer",
+        "meta": "Projet personnel, en cours  |  Python, SARIMAX, pandas, boto3, Streamlit",
+        "bullets": [
+          "Modèle SARIMAX de prévision de charge de cluster avec variables exogènes (prix Spot, calendrier) générant un plan de provisionnement AWS Spot / On-Demand sur 24 h."
+        ]
+      }
+    ],
+    "skills": [
+      {
+        "label": "Langages",
+        "items": "Python, SQL, JavaScript, Java, C, PHP, HTML/CSS"
+      },
+      {
+        "label": "Data, ML & Optimisation",
+        "items": "pandas, NumPy, scikit-learn, LightGBM, XGBoost, CatBoost, Optuna, TensorFlow/Keras, PyTorch, OpenCV, TreeSHAP, OR-Tools (CP-SAT), SARIMAX, NLP, vision par ordinateur"
+      },
+      {
+        "label": "Backend, Web & Outils",
+        "items": "FastAPI, Next.js, React, Node.js, PostgreSQL, Prisma, Streamlit, Docker, Git/GitHub, Jupyter / Google Colab, Jira"
+      }
+    ],
+    "languages": "Arabe : langue maternelle  |  Français : intermédiaire  |  Anglais : intermédiaire"
+  }
+}
