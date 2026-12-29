@@ -10,8 +10,8 @@ const UI_TEXT = {
     dockAria: 'Open 3D AI Portfolio Assistant',
     heroBtn: 'Ask 3D AI Assistant',
     title: 'Saber AI · 3D Assistant',
-    statusReady: 'Gemini AI · Grounded in CV & 6 projects',
-    statusThinking: 'Thinking with Gemini…',
+    statusReady: 'Online',
+    statusThinking: 'Thinking…',
     statusSpeaking: 'Responding…',
     statusError: 'Connection issue · Retry available',
     poseWave: 'Wave',
@@ -30,17 +30,17 @@ const UI_TEXT = {
     clearChat: 'Clear chat',
     closeAria: 'Close assistant',
     retry: 'Retry',
-    errorPrefix: 'Gemini AI error:',
+    errorPrefix: 'Assistant error:',
     welcome:
-      "Hi! I'm **Saber AI**, Mohamed Saber TATA's 3D assistant powered by Google Gemini. Ask me anything about his ML/DL projects, OR-Tools solver, Darija NLP, Port d'Annaba internship, or ask me to open a section or project!"
+      "Hi! I'm **Saber AI**, Mohamed Saber TATA's 3D portfolio assistant. Ask me anything about his ML/DL projects, OR-Tools solver, Darija NLP, Port d'Annaba internship, or ask me to open a section or project!"
   },
   fr: {
     dockBadge: 'Assistant IA 3D',
     dockAria: "Ouvrir l'assistant IA 3D du portfolio",
     heroBtn: 'Assistant IA 3D',
     title: 'Saber IA · Assistant 3D',
-    statusReady: 'Gemini IA · Basé sur le CV et 6 projets',
-    statusThinking: 'Réflexion avec Gemini…',
+    statusReady: 'En ligne',
+    statusThinking: 'Réflexion…',
     statusSpeaking: 'Réponse en cours…',
     statusError: 'Erreur API · Réessai disponible',
     poseWave: 'Saluer',
@@ -59,17 +59,17 @@ const UI_TEXT = {
     clearChat: 'Effacer',
     closeAria: "Fermer l'assistant",
     retry: 'Réessayer',
-    errorPrefix: 'Erreur Gemini IA :',
+    errorPrefix: 'Erreur :',
     welcome:
-      "Bonjour ! Je suis **Saber IA**, l'assistant 3D de Mohamed Saber TATA propulsé par Google Gemini. Posez-moi vos questions sur ses projets ML/DL, son stage au Port d'Annaba ou demandez-moi d'ouvrir un projet !"
+      "Bonjour ! Je suis **Saber IA**, l'assistant 3D du portfolio de Mohamed Saber TATA. Posez-moi vos questions sur ses projets ML/DL, son stage au Port d'Annaba ou demandez-moi d'ouvrir un projet !"
   },
   ar: {
     dockBadge: 'اسأل المساعد 3D',
     dockAria: 'فتح المساعد الذكي ثلاثي الأبعاد',
     heroBtn: 'المساعد الذكي 3D',
     title: 'مساعد صابر الذكي 3D',
-    statusReady: 'Gemini AI · مبني على السيرة و6 مشاريع',
-    statusThinking: 'جاري التفكير عبر Gemini…',
+    statusReady: 'متصل',
+    statusThinking: 'جاري التفكير…',
     statusSpeaking: 'يتحدث الآن…',
     statusError: 'خطأ في الاتصال · يمكن إعادة المحاولة',
     poseWave: 'تحية',
@@ -88,9 +88,9 @@ const UI_TEXT = {
     clearChat: 'مسح المحادثة',
     closeAria: 'إغلاق المساعد',
     retry: 'إعادة المحاولة',
-    errorPrefix: 'خطأ في Gemini:',
+    errorPrefix: 'خطأ:',
     welcome:
-      'مرحباً! أنا **مساعد صابر الذكي 3D** المدعوم بـ Google Gemini. اسألني أي سؤال حول مشاريع محمد صابر تاتة في علم البيانات والذكاء الاصطناعي، أو اطلب مني فتح أي قسم أو مشروع!'
+      'مرحباً! أنا **مساعد صابر الذكي 3D** في ملف محمد صابر تاتة. اسألني أي سؤال حول مشاريعه في علم البيانات والذكاء الاصطناعي، أو اطلب مني فتح أي قسم أو مشروع!'
   }
 };
 

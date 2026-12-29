@@ -144,7 +144,7 @@ function bootAssistant() {
           <h2 class="ai-panel-title" id="ai-assistant-title">Saber AI · 3D Assistant</h2>
           <div class="ai-panel-status">
             <span class="ai-dock-dot" aria-hidden="true"></span>
-            <span id="ai-panel-status-text">Ready · Grounded in CV & 6 projects</span>
+            <span id="ai-panel-status-text">Online</span>
           </div>
         </div>
       </div>
